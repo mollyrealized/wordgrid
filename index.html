@@ -83,6 +83,7 @@
     60% { transform: translateX(-6px); } 80% { transform: translateX(4px); }
   }
   .controls { margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .switches { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
   .buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
   #serif[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 
@@ -147,7 +148,11 @@
     <div id="loading">Building a grid...</div>
   </div>
   <div class="controls">
-    <label class="cheat"><input type="checkbox" id="cheat"><span class="slider"></span><span class="label">Cheat mode</span></label>
+    <div class="switches">
+      <label class="cheat"><input type="checkbox" id="cheat"><span class="slider"></span><span class="label">Cheat mode</span></label>
+      <label class="cheat"><input type="checkbox" id="matchLast"><span class="slider"></span><span class="label">Match last four</span></label>
+      <label class="cheat"><input type="checkbox" id="matchFirst"><span class="slider"></span><span class="label">Match first four</span></label>
+    </div>
     <div class="buttons">
       <button id="shuffle">Shuffle</button>
       <button id="serif" aria-pressed="false">SERIF</button>

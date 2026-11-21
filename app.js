@@ -277,41 +277,85 @@ function finishAttempt(cls, after) {
   }, cls === "bad" ? 420 : 520);
 }
 
+// ---------- auto-fill (Match last four / Match first four) ----------
+
+let matchLast = false;    // CROWN -> DROWN, FROWN, GROWN
+let matchFirst = false;   // CROWN -> CROWD
+
+function isTarget(w) { return state.targets.includes(w); }
+function isBonusWord(w) { return !isTarget(w) && (BONUS_SET.has(w) || COMMON_SET.has(w)); }
+function alreadyFound(w) { return state.found.includes(w) || state.bonusFound.includes(w); }
+
+// Every target or bonus word that can still be spelled with tiles on the board.
+function playableWords() {
+  const cols = [];
+  for (let c = 0; c < COLS; c++) {
+    cols.push(state.columns[c].filter((L, r) => tileAlive(c, r)));
+  }
+  const out = [];
+  for (const a of cols[0]) for (const b of cols[1]) for (const c of cols[2])
+    for (const d of cols[3]) for (const e of cols[4]) {
+      const w = a + b + c + d + e;
+      if (isTarget(w) || isBonusWord(w)) out.push(w);
+    }
+  return out;
+}
+
+// Starting from a found word, collect unfound words that share its last four
+// letters (Match last four) or first four letters (Match first four).
+// New matches set off their own matches in turn.
+function autoMatches(word, pool) {
+  if (!matchLast && !matchFirst) return [];
+  const added = [];
+  const queue = [word];
+  while (queue.length) {
+    const w = queue.shift();
+    for (const cand of pool) {
+      if (cand === word || alreadyFound(cand) || added.includes(cand)) continue;
+      const lastFour = matchLast && cand[0] !== w[0] && cand.slice(1) === w.slice(1);
+      const firstFour = matchFirst && cand[4] !== w[4] && cand.slice(0, 4) === w.slice(0, 4);
+      if (lastFour || firstFour) { added.push(cand); queue.push(cand); }
+    }
+  }
+  return added;
+}
+
+function popBonus() {
+  bonusEl.classList.remove("pop");
+  void bonusEl.offsetWidth;
+  bonusEl.classList.add("pop");
+}
+
+// Record a found word plus anything it auto-fills, then report.
+function recordFound(word, pool) {
+  if (isTarget(word)) state.found.push(word); else state.bonusFound.push(word);
+  const extras = autoMatches(word, pool);
+  for (const w of extras) {
+    if (isTarget(w)) state.found.push(w); else state.bonusFound.push(w);
+  }
+  save();
+  const gotBonus = !isTarget(word) || extras.some(w => !isTarget(w));
+  if (gotBonus) popBonus();
+  if (state.found.length === TARGET_COUNT) {
+    showMessage("All 20 found!", 0);
+  } else if (extras.length) {
+    showMessage(`${word} + ${extras.join(", ")}`, 2600);
+  } else {
+    showMessage(isTarget(word) ? word : `${word} - bonus!`);
+  }
+}
+
 function checkWord() {
   const word = selection.map((r, c) => letterAt(c, r)).join("");
+  const pool = playableWords();   // taken before this word changes which tiles remain
 
-  if (state.targets.includes(word)) {
-    if (state.found.includes(word)) {
-      showMessage(`${word} - already found`);
+  if (isTarget(word) || isBonusWord(word)) {
+    if (alreadyFound(word)) {
+      showMessage(`${word} - ${isTarget(word) ? "" : "bonus "}already found`);
       finishAttempt("bad");
       return;
     }
-    finishAttempt("good", () => {
-      state.found.push(word);
-      save();
-      if (state.found.length === TARGET_COUNT) {
-        showMessage("All 20 found!", 0);
-      } else {
-        showMessage(word);
-      }
-    });
-    return;
-  }
-
-  if (BONUS_SET.has(word) || COMMON_SET.has(word)) {
-    if (state.bonusFound.includes(word)) {
-      showMessage(`${word} - bonus already found`);
-      finishAttempt("bad");
-      return;
-    }
-    finishAttempt("good", () => {
-      state.bonusFound.push(word);
-      save();
-      showMessage(`${word} - bonus!`);
-      bonusEl.classList.remove("pop");
-      void bonusEl.offsetWidth;
-      bonusEl.classList.add("pop");
-    });
+    finishAttempt("good", () => recordFound(word, pool));
     return;
   }
 
@@ -389,6 +433,22 @@ serifBtn.addEventListener("click", () => {
   try { localStorage.setItem(SERIF_KEY, serifOn ? "on" : "off"); } catch (e) { /* ignore */ }
   applySerif(serifOn);
 });
+
+// ---------- auto-fill switches ----------
+
+function hookSwitch(id, key, set) {
+  const el = document.getElementById(id);
+  let on = false;
+  try { on = localStorage.getItem(key) === "on"; } catch (e) { /* ignore */ }
+  el.checked = on;
+  set(on);
+  el.addEventListener("change", () => {
+    set(el.checked);
+    try { localStorage.setItem(key, el.checked ? "on" : "off"); } catch (e) { /* ignore */ }
+  });
+}
+hookSwitch("matchLast", "wordgrid-match-last", v => { matchLast = v; });
+hookSwitch("matchFirst", "wordgrid-match-first", v => { matchFirst = v; });
 
 // ---------- cheat mode switch ----------
 
