@@ -1,7 +1,7 @@
 "use strict";
 
 const COLS = 5;
-const ROWS = 4;
+const ROWS = 5;
 const TARGET_COUNT = 20;
 const STORAGE_KEY = "wordgrid-state-v1";
 
@@ -94,7 +94,9 @@ function load() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw);
-    if (s && Array.isArray(s.columns) && Array.isArray(s.targets)) return s;
+    // A grid saved under a different size starts fresh.
+    if (s && Array.isArray(s.columns) && Array.isArray(s.targets) &&
+        s.columns.length === COLS && s.columns.every(c => c.length === ROWS)) return s;
   } catch (e) { /* ignore */ }
   return null;
 }
