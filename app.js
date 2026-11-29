@@ -8,6 +8,11 @@ const STORAGE_KEY = "wordgrid-state-v1";
 const COMMON_SET = new Set(COMMON_WORDS);
 const BONUS_SET = new Set(BONUS_WORDS);
 
+// Same-root families (LOVED/LOVES/LOVER, HANDS/HANDY). Only one member of a
+// family can be a target in a grid; the others still count as bonus words.
+const FAMILY_OF = new Map();
+WORD_FAMILIES.forEach((f, i) => f.forEach(w => FAMILY_OF.set(w, i)));
+
 // ---------- grid generation ----------
 
 function randInt(n) { return Math.floor(Math.random() * n); }
@@ -40,12 +45,19 @@ function tryGenerate() {
 
   const sets = cols.map(c => new Set(c));
   const words = [];
+  const usedFamilies = new Set();
   for (const w of COMMON_WORDS) {
     let ok = true;
     for (let i = 0; i < COLS; i++) {
       if (!sets[i].has(w[i])) { ok = false; break; }
     }
     if (ok) {
+      // COMMON_WORDS runs most-common first, so the commonest family member wins.
+      const fam = FAMILY_OF.get(w);
+      if (fam !== undefined) {
+        if (usedFamilies.has(fam)) continue;
+        usedFamilies.add(fam);
+      }
       words.push(w);
       if (words.length > TARGET_COUNT) return null;
     }
