@@ -115,7 +115,7 @@ const boardEl = document.getElementById("board");
 const stringEl = document.getElementById("string");
 const polyEl = stringEl.querySelector("polyline");
 const foundEl = document.getElementById("found");
-const bonusEl = document.getElementById("bonus");
+const totalEl = document.getElementById("total");
 const messageEl = document.getElementById("message");
 const loadingEl = document.getElementById("loading");
 const tiles = [];   // tiles[c][r]
@@ -178,10 +178,10 @@ function render() {
       t.classList.toggle("hint", alive && !busy && tileHinted(c, r));
     }
   }
-  foundEl.textContent = state.found.length;
+  // Each bonus word adds one to both sides: 0/20 plus a bonus becomes 1/21.
   const b = state.bonusFound.length;
-  bonusEl.textContent = "+" + b;
-  bonusEl.classList.toggle("hidden", b === 0);
+  foundEl.textContent = state.found.length + b;
+  totalEl.textContent = TARGET_COUNT + b;
   drawString();
 }
 
@@ -323,9 +323,9 @@ function autoMatches(word, pool) {
 }
 
 function popBonus() {
-  bonusEl.classList.remove("pop");
-  void bonusEl.offsetWidth;
-  bonusEl.classList.add("pop");
+  totalEl.classList.remove("pop");
+  void totalEl.offsetWidth;
+  totalEl.classList.add("pop");
 }
 
 // Record a found word plus anything it auto-fills, then report.

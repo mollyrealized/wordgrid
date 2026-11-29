@@ -41,12 +41,8 @@
   h1 { font-size: 1.3rem; margin: 0; font-weight: 600; letter-spacing: 0.02em; }
   .score { font-size: 1.5rem; font-variant-numeric: tabular-nums; font-weight: 600; }
   .score .of { color: var(--muted); font-weight: 400; }
-  .bonus {
-    display: inline-block; margin-left: 8px; font-size: 1rem;
-    color: #f2c14e; font-weight: 700; vertical-align: super;
-  }
-  .bonus.hidden { visibility: hidden; }
-  .bonus.pop { animation: pop 0.45s ease; }
+  #total { display: inline-block; }
+  #total.pop { animation: pop 0.45s ease; }
   @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.6); } 100% { transform: scale(1); } }
   #message {
     height: 1.6em; margin: 4px 0 10px; color: var(--muted);
@@ -149,7 +145,7 @@
 <body>
   <header>
     <h1>WordGrid</h1>
-    <div class="score"><span id="found">0</span><span class="of"> / 20</span><span id="bonus" class="bonus hidden">+0</span></div>
+    <div class="score"><span id="found">0</span><span class="of"> / <span id="total">20</span></span></div>
   </header>
   <div id="message"></div>
   <div id="boardWrap">
