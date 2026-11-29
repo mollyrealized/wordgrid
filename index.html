@@ -52,7 +52,7 @@
     height: 1.6em; margin: 4px 0 10px; color: var(--muted);
     font-size: 1rem; text-align: center; transition: opacity 0.2s;
   }
-  #boardWrap { position: relative; width: 100%; max-width: 480px; }
+  #boardWrap { position: relative; width: 100%; max-width: 480px; container-type: inline-size; }
   #board {
     display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr);
     gap: 10px; width: 100%; aspect-ratio: 1 / 1;
@@ -67,6 +67,16 @@
     transition: background 0.12s, opacity 0.35s, transform 0.12s;
   }
   .tile:active { transform: scale(0.95); }
+
+  /* Non-SERIF tile proportions, scaled to the board's width (cqw = 1% of it):
+     column gap ~43% of a tile, row gap ~18%, letter cap height ~31%, corner ~7% */
+  body:not(.serif) #board {
+    aspect-ratio: auto; grid-template-rows: repeat(5, auto);
+    column-gap: 6.4cqw; row-gap: 2.7cqw;
+  }
+  body:not(.serif) .tile {
+    aspect-ratio: 1 / 1; border-radius: 1.07cqw; font-size: 6.45cqw;
+  }
   .tile.selected { background: color-mix(in srgb, var(--tile) 70%, var(--tint-solid)); border-color: var(--tint-solid); }
   .tile.good { background: color-mix(in srgb, var(--tile) 55%, var(--good)); border-color: var(--good); }
   .tile.bad { background: color-mix(in srgb, var(--tile) 60%, var(--bad)); border-color: var(--bad); }
